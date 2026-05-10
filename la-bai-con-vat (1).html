@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐾 Lá Bài Con Vật</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET ─── */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;overflow-x:hidden}
+body{font-family:'Baloo 2',cursive;background:#FEF6FF}
+
+/* ════════════════════════════════════
+   SPLASH SCREEN
+════════════════════════════════════ */
+#splash{
+  position:fixed;inset:0;z-index:200;
+  background:linear-gradient(175deg,#FFE4F7 0%,#FFF9C4 40%,#D4F5FF 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;text-align:center;overflow:hidden;
+}
+
+/* floating bubbles */
+.bubble{
+  position:absolute;border-radius:50%;opacity:.35;
+  animation:floatUp var(--d,8s) ease-in-out infinite;
+}
+@keyframes floatUp{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-22px) scale(1.05)}}
+
+/* GIF row on splash */
+.splash-animals{
+  display:flex;align-items:flex-end;justify-content:center;
+  gap:10px;margin-bottom:18px;position:relative;z-index:1;
+}
+.splash-animals img{
+  border-radius:50%;border:4px solid #fff;
+  box-shadow:0 6px 24px rgba(0,0,0,.15);
+  object-fit:cover;background:#fff;
+  animation:bop var(--b,2s) ease-in-out infinite;
+}
+@keyframes bop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+
+.splash-title{
+  position:relative;z-index:1;
+  font-size:clamp(32px,9vw,58px);font-weight:900;line-height:1.05;
+  background:linear-gradient(135deg,#FF6B9D 0%,#FF9B44 50%,#FFCD3C 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 8px rgba(255,107,157,.3));
+  margin-bottom:6px;
+}
+.splash-sub{
+  position:relative;z-index:1;
+  font-size:clamp(13px,3.5vw,18px);font-weight:700;
+  color:#c06090;margin-bottom:20px;
+}
+.splash-icons{
+  position:relative;z-index:1;
+  font-size:clamp(22px,6vw,34px);
+  display:flex;gap:8px;justify-content:center;margin-bottom:26px;
+  animation:wiggle 3s ease-in-out infinite;
+}
+@keyframes wiggle{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+
+.btn-start{
+  position:relative;z-index:1;
+  padding:16px 52px;border-radius:60px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#FF6B9D,#FF9B44,#FFCD3C);
+  color:#fff;font-family:'Baloo 2',cursive;
+  font-size:clamp(18px,4.5vw,26px);font-weight:900;letter-spacing:.5px;
+  box-shadow:0 8px 30px rgba(255,107,157,.45),0 2px 0 rgba(0,0,0,.08);
+  transition:all .18s;
+}
+.btn-start:hover{transform:translateY(-5px) scale(1.04);box-shadow:0 14px 38px rgba(255,107,157,.55)}
+.btn-start:active{transform:scale(.97)}
+.splash-note{
+  position:relative;z-index:1;
+  font-size:13px;color:#c090a0;font-weight:600;margin-top:14px;
+}
+
+/* side GIFs on splash */
+.side-gif{
+  position:absolute;bottom:0;
+  width:clamp(80px,15vw,130px);
+  animation:sideWiggle 3s ease-in-out infinite;
+}
+.side-gif.left{left:0;transform-origin:bottom left}
+.side-gif.right{right:0;transform-origin:bottom right;animation-delay:.8s}
+@keyframes sideWiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+
+/* ════════════════════════════════════
+   APP SHELL
+════════════════════════════════════ */
+#app{display:none;min-height:100vh}
+
+/* ── TOP BAR ── */
+.topbar{
+  background:linear-gradient(135deg,#FF6B9D,#FF9B44 60%,#FFCD3C);
+  padding:12px 16px 10px;text-align:center;
+  box-shadow:0 4px 20px rgba(255,107,157,.35);
+  position:relative;
+}
+.topbar h1{font-size:clamp(16px,4.5vw,24px);font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+.topbar .tsub{font-size:12px;color:rgba(255,255,255,.88);font-weight:600;margin-top:2px}
+.home-btn{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.55);
+  border-radius:12px;padding:5px 12px;
+  color:#fff;font-family:'Baloo 2',cursive;font-size:13px;font-weight:800;
+  cursor:pointer;transition:all .15s;
+}
+.home-btn:hover{background:rgba(255,255,255,.45)}
+
+/* ════════════════════════════════════
+   ALPHA LIST SCREEN
+════════════════════════════════════ */
+#alpha-screen{
+  max-width:680px;margin:0 auto;padding:18px 14px 40px;
+}
+.as-header{
+  text-align:center;margin-bottom:20px;
+}
+.as-header img{
+  width:clamp(55px,13vw,80px);border-radius:50%;
+  border:4px solid #fff;box-shadow:0 4px 18px rgba(255,107,157,.25);
+  margin:0 6px;animation:bop 2.2s ease-in-out infinite;
+  object-fit:cover;background:#fff;
+}
+.as-header img:nth-child(2){animation-delay:.3s}
+.as-header img:nth-child(3){animation-delay:.6s}
+.as-title{
+  font-size:clamp(15px,3.5vw,20px);font-weight:800;
+  color:#cc5580;margin-top:12px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+
+/* ── LETTER LIST ITEMS ── */
+.alpha-list{display:flex;flex-direction:column;gap:10px}
+
+.alpha-row{
+  display:flex;align-items:center;gap:14px;
+  background:#fff;border-radius:22px;
+  padding:13px 16px 13px 13px;
+  box-shadow:0 3px 16px rgba(200,100,150,.1);
+  cursor:pointer;border:3px solid transparent;
+  transition:all .22s;position:relative;overflow:hidden;
+}
+.alpha-row::before{
+  content:'';position:absolute;inset:0;border-radius:22px;
+  background:linear-gradient(120deg,rgba(255,255,255,0) 40%,rgba(255,220,240,.25));
+  pointer-events:none;
+}
+.alpha-row:hover{
+  transform:translateX(7px);
+  border-color:#FFB3D1;
+  box-shadow:0 6px 24px rgba(255,107,157,.22);
+}
+.alpha-row:active{transform:scale(.98)}
+
+/* big letter badge */
+.lbadge{
+  width:58px;height:58px;border-radius:18px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);
+  position:relative;
+}
+/* shine on badge */
+.lbadge::after{
+  content:'';position:absolute;top:4px;left:6px;right:6px;height:12px;
+  border-radius:6px;background:rgba(255,255,255,.35);
+}
+
+/* right side of row */
+.row-right{flex:1;display:flex;flex-direction:column;gap:5px}
+.row-name{font-size:15px;font-weight:900;color:#444}
+.row-chips{display:flex;gap:5px;flex-wrap:wrap}
+.achip{
+  display:flex;align-items:center;gap:3px;
+  background:#FFF0F7;border:1.5px solid #FFD0E8;
+  border-radius:20px;padding:3px 9px;
+  font-size:12px;font-weight:700;color:#d04080;
+}
+.achip .em{font-size:17px}
+.row-arrow{font-size:22px;color:#FFB3D1;flex-shrink:0;animation:arrowpop 1.5s ease-in-out infinite}
+@keyframes arrowpop{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+/* badge gradient palette */
+.lc0{background:linear-gradient(135deg,#FF6B9D,#FF8E53)}
+.lc1{background:linear-gradient(135deg,#F7971E,#FFD200)}
+.lc2{background:linear-gradient(135deg,#43e97b,#38f9d7)}
+.lc3{background:linear-gradient(135deg,#4facfe,#00f2fe)}
+.lc4{background:linear-gradient(135deg,#BB6BD9,#FF6B9D)}
+.lc5{background:linear-gradient(135deg,#f6d365,#fda085)}
+.lc6{background:linear-gradient(135deg,#96fbc4,#f9f586)}
+.lc7{background:linear-gradient(135deg,#fccb90,#d57eeb)}
+.lc8{background:linear-gradient(135deg,#a1ffce,#faffd1)}
+.lc9{background:linear-gradient(135deg,#ff9a9e,#fad0c4)}
+.lc10{background:linear-gradient(135deg,#84fab0,#8fd3f4)}
+.lc11{background:linear-gradient(135deg,#a18cd1,#fbc2eb)}
+.lc12{background:linear-gradient(135deg,#fd7043,#ffca28)}
+.lc13{background:linear-gradient(135deg,#26c6da,#00e676)}
+.lc14{background:linear-gradient(135deg,#ef5350,#f48fb1)}
+.lc15{background:linear-gradient(135deg,#8e24aa,#e91e63)}
+
+/* ════════════════════════════════════
+   GAME SCREEN
+════════════════════════════════════ */
+#game-screen{
+  display:none;max-width:680px;margin:0 auto;padding:12px 12px 36px;
+}
+.gtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.back-btn{
+  background:#fff;border:2.5px solid #FFB3D1;border-radius:14px;
+  padding:7px 14px;font-family:'Baloo 2',cursive;
+  font-size:13px;font-weight:800;color:#e0507a;cursor:pointer;
+  transition:all .15s;display:flex;align-items:center;gap:5px;
+  box-shadow:0 2px 10px rgba(255,107,157,.15);
+}
+.back-btn:hover{background:#FFF0F7;transform:translateX(-4px)}
+.gheading{font-size:clamp(15px,4vw,20px);font-weight:900;color:#cc3366;flex:1}
+
+.stat-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.schip{
+  padding:6px 13px;border-radius:20px;
+  font-size:13px;font-weight:800;
+  display:flex;align-items:center;gap:5px;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);
+}
+.scg{background:#F0FFF4;color:#27ae60;border:1.5px solid #a9dfbf}
+.sco{background:#FFF9F0;color:#e67e22;border:1.5px solid #fad7a0}
+.scb{background:#F0F7FF;color:#2980b9;border:1.5px solid #aed6f1}
+
+.count-row{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin-bottom:12px;
+  background:#fff;border-radius:50px;padding:8px 20px;
+  box-shadow:0 3px 14px rgba(255,107,157,.12);
+  width:fit-content;margin-left:auto;margin-right:auto;
+}
+.count-row label{font-size:13px;font-weight:700;color:#bbb}
+.cbn{
+  width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;
+  font-size:18px;font-weight:900;transition:transform .13s;
+  display:flex;align-items:center;justify-content:center;
+}
+.cm{background:#FFDDE8;color:#e74c3c}.cp{background:#DDFFF0;color:#27ae60}
+.cbn:hover{transform:scale(1.18)}
+.cnum{font-size:22px;font-weight:900;color:#333;min-width:26px;text-align:center}
+
+.msg-area{
+  text-align:center;font-size:clamp(12px,3vw,15px);font-weight:700;
+  color:#e05070;min-height:34px;margin-bottom:12px;
+  background:#fff0f7;border-radius:50px;padding:7px 18px;
+  border:2px solid #FFD0E8;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ── CARDS ── */
+.cards-grid{display:grid;gap:9px;justify-items:center;margin-bottom:14px}
+
+.cw{perspective:900px}
+.card{
+  width:clamp(78px,18.5vw,104px);
+  height:clamp(96px,22.5vw,127px);
+  border-radius:20px;cursor:pointer;
+  position:relative;transform-style:preserve-3d;
+  transition:transform .45s cubic-bezier(.4,0,.2,1);
+}
+.card.flipped{transform:rotateY(180deg)}
+.card.matched{cursor:default;animation:mpop .45s ease}
+@keyframes mpop{
+  0%{transform:rotateY(180deg) scale(1)}
+  45%{transform:rotateY(180deg) scale(1.14)}
+  70%{transform:rotateY(180deg) scale(.96)}
+  100%{transform:rotateY(180deg) scale(1)}
+}
+.cface{
+  position:absolute;inset:0;border-radius:20px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+
+/* BACK face */
+.cb{
+  background:linear-gradient(145deg,#FF6B9D,#FF9B44 55%,#FFCD3C);
+  border:3.5px solid rgba(255,255,255,.6);
+  box-shadow:0 5px 18px rgba(255,107,157,.35);
+}
+.cbi{
+  width:64%;height:64%;border-radius:14px;
+  border:3px dashed rgba(255,255,255,.7);
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(22px,6vw,30px);
+  animation:spinStar 5s linear infinite;
+}
+@keyframes spinStar{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* FRONT face */
+.cfr{
+  transform:rotateY(180deg);
+  background:#fff;border:3px solid #FFD0E8;
+  box-shadow:0 4px 16px rgba(255,107,157,.15);
+  gap:4px;padding:7px 5px;
+}
+.cfr.mf{
+  background:linear-gradient(145deg,#F5FFF8,#CBFFDC);
+  border-color:#52C788;
+  box-shadow:0 4px 16px rgba(82,199,136,.2);
+}
+.cfr .ce{font-size:clamp(28px,7.5vw,44px);line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.1))}
+.cfr .cl{font-size:clamp(16px,4vw,23px);font-weight:900;color:#FF6B9D;line-height:1}
+.cfr.mf .cl{color:#27ae60}
+.cfr .cn{font-size:clamp(9px,2vw,12px);font-weight:700;color:#aaa;text-align:center;line-height:1.2}
+.cfr.mf .cn{color:#2d8a50}
+.card.selected .cfr{border-color:#FF6B9D;box-shadow:0 0 0 5px rgba(255,107,157,.28)}
+
+/* BTN ROW */
+.btn-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.gbtn{
+  padding:10px 22px;border-radius:50px;border:none;
+  font-family:'Baloo 2',cursive;font-size:14px;font-weight:800;
+  cursor:pointer;transition:all .17s;display:flex;align-items:center;gap:6px;
+  box-shadow:0 4px 14px rgba(0,0,0,.12);
+}
+.gbtn:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.gbtn:active{transform:scale(.96)}
+.gbtn.g{background:linear-gradient(135deg,#43e97b,#38f9d7);color:#1a6e40}
+.gbtn.o{background:linear-gradient(135deg,#f6d365,#fda085);color:#8b3a0a}
+.gbtn.p{background:linear-gradient(135deg,#c471ed,#f64f59);color:#fff}
+
+/* ════════════════════════════════════
+   WIN OVERLAY
+════════════════════════════════════ */
+#win-overlay{
+  display:none;position:fixed;inset:0;z-index:999;
+  background:rgba(50,10,30,.5);
+  align-items:center;justify-content:center;
+  backdrop-filter:blur(6px);
+}
+#win-overlay.show{display:flex}
+.win-box{
+  background:linear-gradient(155deg,#fff 0%,#FFF5FC 100%);
+  border-radius:30px;padding:30px 26px 26px;text-align:center;
+  max-width:340px;width:92%;
+  box-shadow:0 28px 70px rgba(200,50,100,.25);
+  border:4px solid #FFD0E8;
+  animation:winpop .52s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes winpop{from{transform:scale(.45);opacity:0}to{transform:scale(1);opacity:1}}
+.wgif{
+  width:100px;height:100px;border-radius:50%;
+  border:5px solid #FFD0E8;object-fit:cover;
+  box-shadow:0 6px 24px rgba(255,107,157,.35);
+  margin-bottom:10px;
+}
+.wstars{font-size:32px;letter-spacing:5px;margin-bottom:8px}
+.win-box h2{font-size:26px;font-weight:900;color:#FF6B9D;margin-bottom:5px}
+.win-box p{font-size:13px;color:#999;font-weight:700;margin-bottom:18px}
+.wbtns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+
+/* confetti */
+.cf{
+  position:fixed;border-radius:3px;
+  animation:cfall 3.4s ease-in forwards;pointer-events:none;z-index:1000;
+}
+@keyframes cfall{
+  0%{transform:translateY(-20px) rotate(0);opacity:1}
+  100%{transform:translateY(110vh) rotate(650deg);opacity:0}
+}
+
+/* ── responsive ── */
+@media(max-width:390px){
+  .card{width:70px;height:86px}
+  .cfr .ce{font-size:25px}
+  .lbadge{width:48px;height:48px;font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SPLASH ═══════════════ -->
+<div id="splash">
+  <!-- floating colour bubbles -->
+  <div class="bubble" style="width:180px;height:180px;background:rgba(255,200,230,.55);top:-40px;left:-50px;--d:9s"></div>
+  <div class="bubble" style="width:120px;height:120px;background:rgba(200,240,255,.55);top:5%;right:-20px;--d:11s;animation-delay:2s"></div>
+  <div class="bubble" style="width:90px;height:90px;background:rgba(255,250,160,.55);bottom:20%;left:5%;--d:7s;animation-delay:1s"></div>
+  <div class="bubble" style="width:140px;height:140px;background:rgba(210,255,220,.55);bottom:-30px;right:10%;--d:10s;animation-delay:3s"></div>
+
+  <!-- side animals -->
+  <img class="side-gif left"
+    src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGEzNHZhYXZ1MHZhdjNnbXI3dXR5NWVoMnpxeWxtZTFqNTZidXFlcSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/3oEjHGr1Fhz0kyv8Ig/giphy.gif"
+    alt="">
+  <img class="side-gif right"
+    src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbHphbjkzMXVhNW1rbTAyaHF2amtqaWkzdHZpMGpuejl4bWxubnNpZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/Gpf8A8aX7uEqhQpRcJ/giphy.gif"
+    alt="">
+
+  <!-- top GIF row -->
+  <div class="splash-animals">
+    <img style="width:72px;height:72px;--b:2.1s"
+      src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExd213aHd5cmJzZnFwYjZvcmh5YWh5bml3anNubzVsMzN3Y3NqYzZudCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/WoWm8YzFQJg28/giphy.gif"
+      alt="mèo">
+    <img style="width:88px;height:88px;--b:2.5s;animation-delay:.3s"
+      src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExajRxaGQxbzFyMzhidjVkNGtobnRwMWEwenl6cmZiY2RnczQ3M3VmcyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/13CoXDiaCcCoyk/giphy.gif"
+      alt="gấu">
+    <img style="width:72px;height:72px;--b:1.9s;animation-delay:.6s"
+      src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExejZhbXVlZHk2eTNkMmVudnh0czl5czBqeHR4bTR4MnN4ZXdieXBiYiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/bEVKYB487Lqxy/giphy.gif"
+      alt="thỏ">
+  </div>
+
+  <div class="splash-title">🐾 Lá Bài Con Vật</div>
+  <div class="splash-sub">Học chữ cái · Tìm cặp đôi · Vui mỗi ngày!</div>
+  <div class="splash-icons">🐔 🐶 🐱 🐷 🐰 🐸 🐮 🦁 🐼</div>
+  <button class="btn-start" id="btn-start">✨ Bắt đầu chơi!</button>
+  <div class="splash-note">Dành cho bé yêu từ 1 – 5 tuổi 💛</div>
+</div>
+
+<!-- ═══════════════ APP ═══════════════ -->
+<div id="app">
+  <div class="topbar">
+    <button class="home-btn" id="home-btn">🏠 Trang chủ</button>
+    <h1>🐾 Lá Bài Con Vật</h1>
+    <div class="tsub">Học chữ – Tìm cặp – Vui học mỗi ngày!</div>
+  </div>
+
+  <!-- ── Alpha list ── -->
+  <div id="alpha-screen">
+    <div class="as-header">
+      <img style="--b:2s" src="https://media.giphy.com/media/WoWm8YzFQJg28/giphy.gif" alt="">
+      <img style="--b:2.4s;animation-delay:.25s" src="https://media.giphy.com/media/13CoXDiaCcCoyk/giphy.gif" alt="">
+      <img style="--b:2.1s;animation-delay:.5s" src="https://media.giphy.com/media/bEVKYB487Lqxy/giphy.gif" alt="">
+      <div class="as-title">📖 Chọn chữ cái để chơi nào!</div>
+    </div>
+    <div class="alpha-list" id="alpha-list"></div>
+  </div>
+
+  <!-- ── Game ── -->
+  <div id="game-screen">
+    <div class="gtop">
+      <button class="back-btn" id="back-btn">← Quay lại</button>
+      <div class="gheading" id="gheading">🐾 Chơi bài</div>
+    </div>
+    <div class="stat-row">
+      <div class="schip scg">✅ Đúng: <span id="st-m">0</span></div>
+      <div class="schip sco">🎯 Lượt: <span id="st-t">0</span></div>
+      <div class="schip scb">🃏 Còn: <span id="st-l">0</span></div>
+    </div>
+    <div class="count-row">
+      <label>Số lá bài:</label>
+      <button class="cbn cm" id="cm">−</button>
+      <div class="cnum" id="cnum">6</div>
+      <button class="cbn cp" id="cp">+</button>
+      <label style="color:#ccc;font-size:11px">(4–12)</label>
+    </div>
+    <div class="msg-area" id="msg">🙌 Bấm vào lá bài để lật nhé!</div>
+    <div class="cards-grid" id="cgrid"></div>
+    <div class="btn-row">
+      <button class="gbtn g" id="bsh">🔀 Xáo bài</button>
+      <button class="gbtn o" id="brs">🔄 Chơi lại</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ WIN ═══════════════ -->
+<div id="win-overlay">
+  <div class="win-box">
+    <img class="wgif" id="wgif" src="" alt="win">
+    <div class="wstars" id="wstars">⭐⭐⭐</div>
+    <h2>Giỏi lắm bé ơi! 🎉</h2>
+    <p id="wmsg"></p>
+    <div class="wbtns">
+      <button class="gbtn o" id="bwa">🔄 Chơi lại</button>
+      <button class="gbtn p" id="bwn">➡ Chữ tiếp</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   DATA – đã kiểm tra chính tả toàn bộ
+════════════════════════════════════════ */
+const ALPHA = [
+  { letter:'B', label:'Bò, Bướm, Bọ...', animals:[
+    {name:'Bò',         emoji:'🐄', sound:'Bò kêu Muu muu'},
+    {name:'Bướm',       emoji:'🦋', sound:'Bướm bay nhẹ nhàng'},
+    {name:'Bạch tuộc',  emoji:'🐙', sound:'Bạch tuộc có 8 tay'},
+    {name:'Bọ rùa',     emoji:'🐞', sound:'Bọ rùa đỏ xinh'},
+    {name:'Bồ câu',     emoji:'🕊️', sound:'Bồ câu kêu cúc cù'},
+    {name:'Bê con',     emoji:'🐂', sound:'Bê con kêu bê bê'},
+  ]},
+  { letter:'C', label:'Cá, Cua, Chó...', animals:[
+    {name:'Cá',         emoji:'🐟', sound:'Cá bơi lội dưới nước'},
+    {name:'Cua',        emoji:'🦀', sound:'Cua kẹp kẹp kẹp'},
+    {name:'Chó',        emoji:'🐶', sound:'Chó kêu gâu gâu'},
+    {name:'Cò',         emoji:'🦢', sound:'Cò đứng một chân'},
+    {name:'Cá sấu',     emoji:'🐊', sound:'Cá sấu há miệng to'},
+    {name:'Cáo',        emoji:'🦊', sound:'Cáo rất tinh khôn'},
+  ]},
+  { letter:'D', label:'Dê, Dơi, Dế...', animals:[
+    {name:'Dê',         emoji:'🐐', sound:'Dê kêu bê bê bê'},
+    {name:'Dơi',        emoji:'🦇', sound:'Dơi bay ban đêm'},
+    {name:'Dế mèn',     emoji:'🦗', sound:'Dế mèn kêu rít rít'},
+    {name:'Dã nhân',    emoji:'🦍', sound:'Dã nhân to lớn'},
+  ]},
+  { letter:'Đ', label:'Đà điểu, Đại bàng...', animals:[
+    {name:'Đà điểu',    emoji:'🦤', sound:'Đà điểu chạy rất nhanh'},
+    {name:'Đại bàng',   emoji:'🦅', sound:'Đại bàng bay rất cao'},
+    {name:'Đà lạc',     emoji:'🦙', sound:'Đà lạc sống ở núi cao'},
+    {name:'Đom đóm',    emoji:'🌟', sound:'Đom đóm phát sáng ban đêm'},
+  ]},
+  { letter:'G', label:'Gà, Gấu, Giun...', animals:[
+    {name:'Gà mái',     emoji:'🐔', sound:'Gà mái kêu cục cục tác'},
+    {name:'Gấu',        emoji:'🐻', sound:'Gấu kêu gầm gầm'},
+    {name:'Gấu trúc',   emoji:'🐼', sound:'Gấu trúc ăn tre'},
+    {name:'Gà trống',   emoji:'🐓', sound:'Gà trống kêu ò ó o'},
+    {name:'Gà con',     emoji:'🐥', sound:'Gà con kêu chiêm chiêm'},
+    {name:'Giun đất',   emoji:'🪱', sound:'Giun đất bò trong đất'},
+  ]},
+  { letter:'H', label:'Heo, Hổ, Hươu...', animals:[
+    {name:'Heo',        emoji:'🐷', sound:'Heo kêu ụt ụt ụt'},
+    {name:'Hươu',       emoji:'🦌', sound:'Hươu nhảy nhẹ nhàng'},
+    {name:'Hổ',         emoji:'🐯', sound:'Hổ kêu gầm rất to'},
+    {name:'Hà mã',      emoji:'🦛', sound:'Hà mã thích tắm bùn'},
+    {name:'Hải cẩu',    emoji:'🦭', sound:'Hải cẩu kêu ông ông'},
+    {name:'Hươu cao cổ',emoji:'🦒', sound:'Hươu cao cổ dài nhất'},
+  ]},
+  { letter:'K', label:'Khỉ, Kiến, Koala...', animals:[
+    {name:'Khỉ',        emoji:'🐒', sound:'Khỉ kêu ú ú ú'},
+    {name:'Kỳ nhông',   emoji:'🦎', sound:'Kỳ nhông đổi được màu'},
+    {name:'Kiến',       emoji:'🐜', sound:'Kiến rất chăm chỉ'},
+    {name:'Kỳ lân',     emoji:'🦄', sound:'Kỳ lân lung linh đẹp'},
+    {name:'Koala',      emoji:'🐨', sound:'Koala ngủ cả ngày'},
+    {name:'Kền kền',    emoji:'🦅', sound:'Kền kền nhìn rất xa'},
+  ]},
+  { letter:'L', label:'Lừa, Lạc đà, Lươn...', animals:[
+    {name:'Lừa',        emoji:'🫏', sound:'Lừa kêu ê ê ê'},
+    {name:'Lợn rừng',   emoji:'🐗', sound:'Lợn rừng rất hung dữ'},
+    {name:'Lạc đà',     emoji:'🐪', sound:'Lạc đà sống ở sa mạc'},
+    {name:'Lươn',       emoji:'🐍', sound:'Lươn uốn lượn trong nước'},
+    {name:'Linh dương', emoji:'🦬', sound:'Linh dương chạy rất nhanh'},
+    {name:'Lợn biển',   emoji:'🐬', sound:'Cá heo kêu cít cít'},
+  ]},
+  { letter:'M', label:'Mèo, Mực, Muỗi...', animals:[
+    {name:'Mèo',        emoji:'🐱', sound:'Mèo kêu meo meo'},
+    {name:'Muỗi',       emoji:'🦟', sound:'Muỗi bay vù vù'},
+    {name:'Mực',        emoji:'🦑', sound:'Mực xịt mực để trốn'},
+    {name:'Vẹt',        emoji:'🦜', sound:'Vẹt học nói rất hay'},
+    {name:'Rái cá',     emoji:'🦦', sound:'Rái cá bơi rất giỏi'},
+    {name:'Mòng biển',  emoji:'🐦', sound:'Mòng biển kêu kéc kéc'},
+  ]},
+  { letter:'N', label:'Ngựa, Nai, Nhện...', animals:[
+    {name:'Ngựa',       emoji:'🐴', sound:'Ngựa kêu hí hí hí'},
+    {name:'Nai',        emoji:'🦌', sound:'Nai có sừng đẹp'},
+    {name:'Ngỗng',      emoji:'🪿', sound:'Ngỗng kêu cạc cạc'},
+    {name:'Nhện',       emoji:'🕷️', sound:'Nhện giăng tơ bắt mồi'},
+    {name:'Ngựa vằn',   emoji:'🦓', sound:'Ngựa vằn có sọc đen trắng'},
+    {name:'Ngan',       emoji:'🦆', sound:'Ngan kêu quạc quạc'},
+  ]},
+  { letter:'O', label:'Ốc sên, Ong, Ó...', animals:[
+    {name:'Ốc sên',     emoji:'🐌', sound:'Ốc sên đi rất chậm'},
+    {name:'Ong mật',    emoji:'🐝', sound:'Ong mật bay vù vù'},
+    {name:'Chim ưng',   emoji:'🦅', sound:'Chim ưng bay rất nhanh'},
+    {name:'Ốc biển',    emoji:'🐚', sound:'Ốc biển cuộn tròn'},
+  ]},
+  { letter:'R', label:'Rùa, Rắn, Rồng...', animals:[
+    {name:'Rùa',        emoji:'🐢', sound:'Rùa đi chậm chậm'},
+    {name:'Rắn',        emoji:'🐍', sound:'Rắn kêu ssss ssss'},
+    {name:'Rồng',       emoji:'🐉', sound:'Rồng phun ra lửa'},
+    {name:'Ếch',        emoji:'🐸', sound:'Ếch kêu ộp ộp ộp'},
+    {name:'Tê giác',    emoji:'🦏', sound:'Tê giác có sừng to'},
+    {name:'Bọ cạp',     emoji:'🦂', sound:'Bọ cạp có đuôi cong'},
+  ]},
+  { letter:'S', label:'Sư tử, Sóc, Sói...', animals:[
+    {name:'Sư tử',      emoji:'🦁', sound:'Sư tử kêu gầm vang'},
+    {name:'Sóc',        emoji:'🐿️', sound:'Sóc kêu chít chít'},
+    {name:'Sói',        emoji:'🐺', sound:'Sói tru hú hú hú'},
+    {name:'Sứa',        emoji:'🪼', sound:'Sứa trôi nhẹ nhàng'},
+    {name:'Sẻ',         emoji:'🐦', sound:'Chim sẻ kêu chíp chíp'},
+    {name:'Sâu bướm',   emoji:'🐛', sound:'Sâu bướm ăn lá cây'},
+  ]},
+  { letter:'T', label:'Thỏ, Tôm, Trâu...', animals:[
+    {name:'Thỏ',        emoji:'🐰', sound:'Thỏ nhảy nhảy'},
+    {name:'Tôm',        emoji:'🦐', sound:'Tôm búng búng búng'},
+    {name:'Trâu',       emoji:'🐃', sound:'Trâu kêu hừm hừm'},
+    {name:'Tắc kè',     emoji:'🦎', sound:'Tắc kè kêu tắc kè'},
+    {name:'Tuần lộc',   emoji:'🦌', sound:'Tuần lộc có sừng dài'},
+    {name:'Thú mỏ vịt', emoji:'🦆', sound:'Thú mỏ vịt bơi giỏi'},
+  ]},
+  { letter:'V', label:'Voi, Vịt, Vẹt...', animals:[
+    {name:'Voi',        emoji:'🐘', sound:'Voi kêu tuốt tuốt'},
+    {name:'Vịt',        emoji:'🦆', sound:'Vịt kêu cạc cạc'},
+    {name:'Vẹt',        emoji:'🦜', sound:'Vẹt học nói rất hay'},
+    {name:'Vượn',       emoji:'🦧', sound:'Vượn leo cây giỏi'},
+    {name:'Cá voi',     emoji:'🐋', sound:'Cá voi to nhất biển'},
+    {name:'Cừu',        emoji:'🐑', sound:'Cừu kêu bê bê bê'},
+  ]},
+  { letter:'X', label:'Xà, Xiêm, Xén tóc...', animals:[
+    {name:'Xà (Rắn)',   emoji:'🐍', sound:'Xà uốn lượn ssss'},
+    {name:'Gà Xiêm',    emoji:'🐓', sound:'Gà Xiêm kêu ó ó o'},
+    {name:'Bọ Xén tóc', emoji:'🪲', sound:'Bọ xén tóc có râu dài'},
+    {name:'Cá Xương',   emoji:'🐡', sound:'Cá xương bơi trong biển'},
+  ]},
+];
+
+/* ════ STATE ════ */
+let curLetter=null, pairCount=6;
+let gameAnimals=[], cardData=[], flipped=[], matchedSet=new Set();
+let turns=0, locked=false;
+
+/* ════ SPLASH ════ */
+document.getElementById('btn-start').onclick=()=>{
+  document.getElementById('splash').style.display='none';
+  document.getElementById('app').style.display='block';
+  buildList();
+};
+
+/* ════ ALPHA LIST ════ */
+function buildList(){
+  const list=document.getElementById('alpha-list');
+  list.innerHTML='';
+  ALPHA.forEach((a,i)=>{
+    const row=document.createElement('div');
+    row.className='alpha-row';
+    const chips=a.animals.slice(0,4).map(an=>
+      `<div class="achip"><span class="em">${an.emoji}</span>${an.name}</div>`
+    ).join('');
+    row.innerHTML=`
+      <div class="lbadge lc${i%16}">${a.letter}</div>
+      <div class="row-right">
+        <div class="row-name">Chữ ${a.letter} – ${a.label}</div>
+        <div class="row-chips">${chips}</div>
+      </div>
+      <div class="row-arrow">▶</div>`;
+    row.onclick=()=>openGame(a.letter);
+    list.appendChild(row);
+  });
+}
+
+/* ════ SCREENS ════ */
+const showAlpha=()=>{
+  document.getElementById('alpha-screen').style.display='block';
+  document.getElementById('game-screen').style.display='none';
+};
+const showGame=()=>{
+  document.getElementById('alpha-screen').style.display='none';
+  document.getElementById('game-screen').style.display='block';
+};
+
+/* ════ OPEN GAME ════ */
+function openGame(letter){
+  curLetter=letter;
+  const a=ALPHA.find(x=>x.letter===letter);
+  pairCount=Math.min(6,a.animals.length);
+  document.getElementById('cnum').textContent=pairCount;
+  showGame(); startGame();
+}
+
+function startGame(){
+  const a=ALPHA.find(x=>x.letter===curLetter);
+  const take=Math.min(pairCount,a.animals.length,12);
+  gameAnimals=shuffle([...a.animals]).slice(0,take);
+  document.getElementById('gheading').textContent=`✏️ Chữ ${curLetter} – Tìm cặp!`;
+  matchedSet=new Set(); turns=0; flipped=[]; locked=false;
+  deal();
+}
+
+function deal(){
+  flipped=[]; locked=false;
+  const pairs=gameAnimals.flatMap((a,i)=>[{id:i+'a',animal:a},{id:i+'b',animal:a}]);
+  cardData=shuffle(pairs);
+  renderCards(); updateStats(); setMsg('🙌 Bấm vào lá bài để lật nhé!');
+}
+
+function renderCards(){
+  const g=document.getElementById('cgrid');
+  const tot=cardData.length;
+  const cols=tot<=8?4:6;
+  g.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  g.innerHTML='';
+  cardData.forEach((c,idx)=>{
+    const isM=matchedSet.has(c.animal.name);
+    const w=document.createElement('div'); w.className='cw';
+    const card=document.createElement('div');
+    card.className='card'+(isM?' flipped matched':'');
+    card.dataset.idx=idx;
+    card.innerHTML=`
+      <div class="cface cb"><div class="cbi">⭐</div></div>
+      <div class="cface cfr${isM?' mf':''}">
+        <div class="ce">${c.animal.emoji}</div>
+        <div class="cl">${curLetter}</div>
+        <div class="cn">${c.animal.name}</div>
+      </div>`;
+    if(!isM) card.addEventListener('click',()=>flipCard(idx));
+    w.appendChild(card); g.appendChild(w);
+  });
+}
+
+function flipCard(idx){
+  if(locked||flipped.length>=2) return;
+  if(flipped.some(f=>f.idx===idx)) return;
+  const el=document.querySelector(`.card[data-idx="${idx}"]`);
+  el.classList.add('flipped','selected');
+  flipped.push({idx,el});
+  if(flipped.length===2){
+    turns++; locked=true; updateStats();
+    const [a,b]=flipped;
+    if(cardData[a.idx].animal.name===cardData[b.idx].animal.name){
+      matchedSet.add(cardData[a.idx].animal.name);
+      [a.el,b.el].forEach(e=>{
+        e.classList.remove('selected');
+        e.classList.add('matched');
+        e.querySelector('.cfr').classList.add('mf');
+      });
+      setMsg(`🎉 Đúng rồi! ${cardData[a.idx].animal.name} – ${cardData[a.idx].animal.sound}!`);
+      flipped=[]; locked=false; updateStats();
+      if(matchedSet.size===gameAnimals.length) setTimeout(showWin,700);
+    } else {
+      setMsg('😊 Chưa đúng! Thử lại nào bé ơi!');
+      setTimeout(()=>{
+        a.el.classList.remove('flipped','selected');
+        b.el.classList.remove('flipped','selected');
+        flipped=[]; locked=false;
+        setMsg('🙌 Bấm vào lá bài để lật nhé!');
+      },1100);
+    }
+  }
+}
+
+function updateStats(){
+  document.getElementById('st-m').textContent=matchedSet.size;
+  document.getElementById('st-t').textContent=turns;
+  document.getElementById('st-l').textContent=gameAnimals.length-matchedSet.size;
+}
+function setMsg(t){document.getElementById('msg').innerHTML=t}
+function shuffle(a){
+  const r=[...a];
+  for(let i=r.length-1;i>0;i--){const j=0|Math.random()*(i+1);[r[i],r[j]]=[r[j],r[i]];}
+  return r;
+}
+
+/* ════ WIN ════ */
+const WGIFS=[
+  'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcW41Z3BqZnF4ZHV4aG52aXJ6dG04a21pYzh4cHVoZWMycHp3azMycyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/26ufdipQqU2lhNA4g/giphy.gif',
+  'https://media.giphy.com/media/WoWm8YzFQJg28/giphy.gif',
+  'https://media.giphy.com/media/13CoXDiaCcCoyk/giphy.gif',
+  'https://media.giphy.com/media/bEVKYB487Lqxy/giphy.gif',
+];
+
+function showWin(){
+  const s=turns<=gameAnimals.length+1?'⭐⭐⭐':turns<=gameAnimals.length*2?'⭐⭐':'⭐';
+  document.getElementById('wstars').textContent=s;
+  document.getElementById('wmsg').textContent=
+    `Bé tìm được ${gameAnimals.length} cặp trong ${turns} lượt! Xuất sắc!`;
+  document.getElementById('wgif').src=WGIFS[0|Math.random()*WGIFS.length];
+  document.getElementById('win-overlay').classList.add('show');
+  launchConfetti();
+}
+
+function launchConfetti(){
+  const cols=['#FF6B9D','#FF9B44','#FFCD3C','#43e97b','#4facfe','#c471ed','#f6d365'];
+  for(let i=0;i<75;i++) setTimeout(()=>{
+    const el=document.createElement('div'); el.className='cf';
+    const sz=5+Math.random()*10;
+    el.style.cssText=`left:${Math.random()*100}vw;top:-20px;
+      background:${cols[0|Math.random()*cols.length]};
+      width:${sz}px;height:${sz}px;
+      border-radius:${Math.random()>.5?'50%':'3px'};
+      animation-duration:${2.5+Math.random()*2.2}s;
+      animation-delay:${Math.random()*.7}s;`;
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  },i*30);
+}
+
+/* ════ CONTROLS ════ */
+document.getElementById('home-btn').onclick=()=>{
+  showAlpha();
+  document.getElementById('win-overlay').classList.remove('show');
+};
+document.getElementById('back-btn').onclick=showAlpha;
+document.getElementById('cm').onclick=()=>{
+  if(pairCount>4){pairCount--;document.getElementById('cnum').textContent=pairCount;startGame();}
+};
+document.getElementById('cp').onclick=()=>{
+  const a=ALPHA.find(x=>x.letter===curLetter);
+  const max=Math.min(12,a.animals.length);
+  if(pairCount<max){pairCount++;document.getElementById('cnum').textContent=pairCount;startGame();}
+};
+document.getElementById('bsh').onclick=()=>{deal();setMsg('🔀 Đã xáo bài xong!')};
+document.getElementById('brs').onclick=()=>{matchedSet=new Set();turns=0;deal()};
+document.getElementById('bwa').onclick=()=>{
+  document.getElementById('win-overlay').classList.remove('show');
+  matchedSet=new Set();turns=0;deal();
+};
+document.getElementById('bwn').onclick=()=>{
+  document.getElementById('win-overlay').classList.remove('show');
+  const i=ALPHA.findIndex(a=>a.letter===curLetter);
+  openGame(ALPHA[(i+1)%ALPHA.length].letter);
+};
+</script>
+</body>
+</html>
